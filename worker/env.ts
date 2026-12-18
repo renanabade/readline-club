@@ -6,6 +6,7 @@ export interface Env {
   TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET?: string;
   ADMIN_EMAIL?: string;
+  SIGNUPS_CLOSED?: string;
   APPROVAL_EMAIL?: Fetcher;
   FILES?: R2Bucket;
 }

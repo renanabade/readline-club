@@ -9,10 +9,12 @@ const state = vi.hoisted(() => ({
     status: string;
     mustChangePassword: boolean;
   },
+  home: null as null | { signupsClosed?: boolean },
   loading: false,
 }));
 vi.mock("../src/lib/session", () => ({ useSession: () => state }));
 afterEach(() => {
+  state.home = null;
   cleanup();
   vi.unstubAllGlobals();
 });
@@ -223,4 +225,18 @@ test("clicking to join a group is recorded without blocking the link", async () 
     channel: "whatsapp",
   });
   expect(link.getAttribute("href")).toBe("https://chat.whatsapp.com/invite");
+});
+test("closed signups replace the join button with a notice and login link", () => {
+  state.user = null;
+  state.home = { signupsClosed: true };
+  renderAccess();
+  expect(
+    screen.queryByRole("link", { name: /Participe gratuitamente/ }),
+  ).toBeNull();
+  expect(screen.getByText(/Novos cadastros estão encerrados\./)).toBeTruthy();
+  expect(
+    screen
+      .getByRole("link", { name: /Já tenho conta · Entrar/ })
+      .getAttribute("href"),
+  ).toBe("/entrar");
 });

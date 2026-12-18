@@ -19,6 +19,7 @@
   "vars": {
     "APP_ORIGIN": "https://readline.club",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAFFqjumFUxHqIhJD",
+    "SIGNUPS_CLOSED": "true",
   },
   "env": {
     "preview": {
@@ -28,6 +29,7 @@
       "vars": {
         "APP_ORIGIN": "https://readline.club",
         "TURNSTILE_SITE_KEY": "",
+        "SIGNUPS_CLOSED": "true",
       },
     },
   },

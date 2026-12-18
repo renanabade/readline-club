@@ -158,3 +158,51 @@ test("signing up with configured administrator email never grants admin", async 
       .first("role"),
   ).not.toBe("admin");
 });
+test("closed signups reject registration without creating accounts, while existing login still works", async () => {
+  const closedEnv = { ...f.env, SIGNUPS_CLOSED: "true" };
+  const turnstileFetch = vi.fn();
+  vi.stubGlobal("fetch", turnstileFetch);
+  const newEmail = "novo@example.test";
+  const r = await app.request(
+    "/api/auth/register",
+    {
+      method: "POST",
+      headers: { origin: f.env.APP_ORIGIN, "content-type": "application/json" },
+      body: JSON.stringify({ ...data, email: newEmail }),
+    },
+    closedEnv,
+  );
+  expect(r.status).toBe(403);
+  expect(await r.json()).toEqual({ error: "Os cadastros estão encerrados." });
+  expect(turnstileFetch).not.toHaveBeenCalled();
+  expect(
+    await f.DB.prepare("SELECT count(*) n FROM users WHERE email=?")
+      .bind(newEmail)
+      .first("n"),
+  ).toBe(0);
+  expect(
+    await f.DB.prepare("SELECT count(*) n FROM applications WHERE email=?")
+      .bind(newEmail)
+      .first("n"),
+  ).toBe(0);
+  const home = await app.request("/api/public/home", {}, closedEnv);
+  expect(home.status).toBe(200);
+  expect(
+    ((await home.json()) as { signupsClosed: boolean }).signupsClosed,
+  ).toBe(true);
+  const openHome = await app.request("/api/public/home", {}, f.env);
+  expect(
+    ((await openHome.json()) as { signupsClosed: boolean }).signupsClosed,
+  ).toBe(false);
+  const login = await app.request(
+    "/api/auth/login",
+    {
+      method: "POST",
+      headers: { origin: f.env.APP_ORIGIN, "content-type": "application/json" },
+      body: JSON.stringify({ email: data.email, password: data.password }),
+    },
+    closedEnv,
+  );
+  expect(login.status).toBe(200);
+  expect(login.headers.get("set-cookie")).toContain("HttpOnly");
+});

@@ -124,11 +124,16 @@ export function Library() {
         <div className="inline-invite">
           <LockKeyhole size={23} />
           <p>
-            Os encontros e as gravações ficam disponíveis para integrantes
-            aprovados.
+            {home.signupsClosed
+              ? "Os encontros e as gravações ficam disponíveis apenas para integrantes já cadastrados. Novos cadastros estão encerrados."
+              : "Os encontros e as gravações ficam disponíveis para integrantes aprovados."}
           </p>
-          <Link className="text-link" to="/inscricao">
-            Quero participar <ArrowRight size={17} />
+          <Link
+            className="text-link"
+            to={home.signupsClosed ? "/entrar" : "/inscricao"}
+          >
+            {home.signupsClosed ? "Entrar" : "Quero participar"}{" "}
+            <ArrowRight size={17} />
           </Link>
         </div>
       )}
