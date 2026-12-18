@@ -1,3 +1,5 @@
+> Projeto encerrado em dezembro de 2026. Repositório mantido apenas para consulta.
+
 # readline club
 
 Código da plataforma do [readline club](https://readline.club), um clube do livro de computação: as pessoas se cadastram, confirmam o e-mail, leem os capítulos combinados e se encontram para conversar sobre a leitura.
