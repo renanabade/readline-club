@@ -345,3 +345,49 @@ test("the member home shows the same future scheduled meeting as the public home
     screen.queryByText("Nenhum encontro marcado por enquanto."),
   ).toBeNull();
 });
+
+test("closed signups remove signup links on the home and library pages", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      Response.json(
+        url === "/api/me"
+          ? null
+          : {
+              settings,
+              memberCount: 10,
+              books: [],
+              currentBook: null,
+              turnstileSiteKey: "",
+              signupsClosed: true,
+            },
+      ),
+    ),
+  );
+  render(
+    <MemoryRouter initialEntries={["/"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  expect(
+    await screen.findByRole("heading", { name: "Cadastros encerrados." }),
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole("link", { name: /Participe gratuitamente/ }),
+  ).toBeNull();
+  expect(
+    screen
+      .getAllByRole("link")
+      .some((link) => link.getAttribute("href") === "/inscricao"),
+  ).toBe(false);
+  cleanup();
+  render(
+    <MemoryRouter initialEntries={["/biblioteca"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  expect(
+    await screen.findByText(/Novos cadastros estão encerrados\./),
+  ).toBeTruthy();
+  expect(screen.queryByRole("link", { name: /Quero participar/ })).toBeNull();
+});

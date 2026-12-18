@@ -171,7 +171,14 @@ export default function Home() {
     user &&
     !user.mustChangePassword &&
     (user.role === "admin" || user.status === "approved");
-  const join = member ? "/biblioteca" : user ? "/conta" : "/inscricao";
+  const closed = Boolean(home.signupsClosed);
+  const join = member
+    ? "/biblioteca"
+    : user
+      ? "/conta"
+      : closed
+        ? "/entrar"
+        : "/inscricao";
   return (
     <>
       <section className="container hero">
@@ -193,7 +200,9 @@ export default function Home() {
                 ? "Continuar a leitura"
                 : user
                   ? "Ver meu cadastro"
-                  : "Participe gratuitamente"}{" "}
+                  : closed
+                    ? "Entrar"
+                    : "Participe gratuitamente"}{" "}
               <ArrowRight size={18} />
             </Link>
             <a href="#como-funciona" className="text-link">
@@ -222,12 +231,21 @@ export default function Home() {
               Discord.
             </p>
           </div>
-          <p className="hero-whatsapp">
-            Já confirmou seu e-mail?{" "}
-            <Link to="/comunidade">
-              Veja como o clube funciona <ArrowUpRight size={14} />
-            </Link>
-          </p>
+          {closed && !user ? (
+            <p className="hero-whatsapp">
+              Novos cadastros estão encerrados.{" "}
+              <Link to="/entrar">
+                Já tem conta? Entre aqui <ArrowUpRight size={14} />
+              </Link>
+            </p>
+          ) : (
+            <p className="hero-whatsapp">
+              Já confirmou seu e-mail?{" "}
+              <Link to="/comunidade">
+                Veja como o clube funciona <ArrowUpRight size={14} />
+              </Link>
+            </p>
+          )}
         </div>
         <div className="hero-book">
           {home.currentBook ? (
@@ -445,19 +463,36 @@ export default function Home() {
         </div>
       </section>
       <section className="container home-cta">
-        <h2>Pronto para tirar os livros técnicos da estante?</h2>
-        <p>
-          Junte-se a pessoas de diversas áreas de tecnologia para ler e debater
-          os clássicos. O acesso ao clube é, e sempre será, 100% gratuito.
-        </p>
-        <Link to={member ? "/biblioteca" : join} className="button primary">
-          {member
-            ? "Abrir a biblioteca"
-            : user
-              ? "Ver meu cadastro"
-              : "Participe gratuitamente"}
-          <ArrowRight size={20} aria-hidden="true" />
-        </Link>
+        {closed && !user ? (
+          <>
+            <h2>Cadastros encerrados.</h2>
+            <p>
+              O clube encerrou as atividades e não está aceitando novos
+              cadastros. Se você já tem conta, entre com seu e-mail e senha.
+            </p>
+            <Link to="/entrar" className="button primary">
+              Entrar
+              <ArrowRight size={20} aria-hidden="true" />
+            </Link>
+          </>
+        ) : (
+          <>
+            <h2>Pronto para tirar os livros técnicos da estante?</h2>
+            <p>
+              Junte-se a pessoas de diversas áreas de tecnologia para ler e
+              debater os clássicos. O acesso ao clube é, e sempre será, 100%
+              gratuito.
+            </p>
+            <Link to={member ? "/biblioteca" : join} className="button primary">
+              {member
+                ? "Abrir a biblioteca"
+                : user
+                  ? "Ver meu cadastro"
+                  : "Participe gratuitamente"}
+              <ArrowRight size={20} aria-hidden="true" />
+            </Link>
+          </>
+        )}
         <SocialLinks title="Acompanhe o clube" />
       </section>
     </>

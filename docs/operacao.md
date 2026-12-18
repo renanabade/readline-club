@@ -107,7 +107,7 @@ O arquivo `wrangler.jsonc` configura o projeto Pages `readlineclub`, com o D1 ex
 
 Os valores da instância ficam nestes lugares (veja também [Arquitetura](arquitetura.md#valores-da-instância)):
 
-- `wrangler.jsonc`: `database_id`, `APP_ORIGIN` e `TURNSTILE_SITE_KEY`.
+- `wrangler.jsonc`: `database_id`, `APP_ORIGIN`, `TURNSTILE_SITE_KEY` e `SIGNUPS_CLOSED` (`"true"` bloqueia novos cadastros em `POST /api/auth/register` com status 403 e esconde o formulário e os convites de inscrição na interface, mantendo o login para contas existentes).
 - `wrangler.mailer.jsonc`: `database_id`, `APP_ORIGIN`, `EMAIL_FROM` e `allowed_sender_addresses`.
 - `package.json`: o projeto Pages (`--project-name readlineclub`) dos scripts de deploy.
 - `src/instance.ts`: o crédito do rodapé e o banner de divulgação (`null` esconde cada um).

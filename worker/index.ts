@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { bodyLimit } from "hono/body-limit";
 import type { AppEnv } from "./env";
-import { auth } from "./routes/auth";
+import { auth, signupsClosed } from "./routes/auth";
 import { catalog, books, nextMeetingWhere } from "./routes/catalog";
 import { requireUser, requireMember, requireAdmin } from "./auth/guards";
 import { getIdentity } from "./auth/sessions";
@@ -64,6 +64,7 @@ export function createApp() {
       currentBook: list.find((b) => b.id === cycle?.book_id) || null,
       settings,
       turnstileSiteKey: c.env.TURNSTILE_SITE_KEY || "",
+      signupsClosed: signupsClosed(c.env),
     });
   });
   app.route("/api/auth", auth);

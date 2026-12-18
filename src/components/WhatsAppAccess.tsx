@@ -247,9 +247,10 @@ export function WhatsAppAccess({
 }: {
   guidelines?: boolean;
 }) {
-  const { user, loading } = useSession();
+  const { user, home, loading } = useSession();
   // Until the session is known, show nothing rather than the visitor's calls.
   if (loading) return null;
+  const closed = Boolean(home?.signupsClosed);
   const member =
     user &&
     !user.mustChangePassword &&
@@ -272,24 +273,42 @@ export function WhatsAppAccess({
               leitura em conjunto, projetos e o que a comunidade quiser
               organizar.
             </p>
-            <p>
-              <strong>
-                O acesso aos grupos é liberado com o e-mail do cadastro
-                confirmado.
-              </strong>{" "}
-              Depois de fazer login, leia a apresentação do clube e confirme que
-              está por dentro. Os convites aparecem aqui, em{" "}
-              <strong>O clube</strong> e em <strong>Minha conta</strong>.
-            </p>
-            <div className="whatsapp-actions">
-              <Link className="button primary" to="/inscricao">
-                Participe gratuitamente
-                <ArrowUpRight size={18} />
-              </Link>
-              <Link className="text-link" to="/entrar">
-                Já tenho conta · Entrar <ArrowUpRight size={16} />
-              </Link>
-            </div>
+            {closed ? (
+              <>
+                <p>
+                  <strong>Novos cadastros estão encerrados.</strong> O acesso
+                  aos grupos continua disponível apenas para integrantes já
+                  cadastrados.
+                </p>
+                <div className="whatsapp-actions">
+                  <Link className="button primary" to="/entrar">
+                    Já tenho conta · Entrar
+                    <ArrowUpRight size={18} />
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>
+                  <strong>
+                    O acesso aos grupos é liberado com o e-mail do cadastro
+                    confirmado.
+                  </strong>{" "}
+                  Depois de fazer login, leia a apresentação do clube e confirme
+                  que está por dentro. Os convites aparecem aqui, em{" "}
+                  <strong>O clube</strong> e em <strong>Minha conta</strong>.
+                </p>
+                <div className="whatsapp-actions">
+                  <Link className="button primary" to="/inscricao">
+                    Participe gratuitamente
+                    <ArrowUpRight size={18} />
+                  </Link>
+                  <Link className="text-link" to="/entrar">
+                    Já tenho conta · Entrar <ArrowUpRight size={16} />
+                  </Link>
+                </div>
+              </>
+            )}
           </>
         )}
       </div>

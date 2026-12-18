@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, BookOpen, Check } from "lucide-react";
+import { ArrowRight, BookOpen, Check, LockKeyhole } from "lucide-react";
 import { useSession } from "../lib/session";
 import { save } from "../lib/api";
-import { Notice } from "../components/ui";
+import { Loading, Notice } from "../components/ui";
 import { Turnstile } from "../components/Turnstile";
 // Only same-site paths: "//host" and "/\host" would leave the site.
 export function returnPath(voltar: string | null) {
@@ -19,7 +19,7 @@ export default function Auth({
 }: {
   mode: "login" | "signup" | "reset" | "forgot";
 }) {
-  const { home, refresh } = useSession();
+  const { home, homeError, refresh } = useSession();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [error, setError] = useState(""),
@@ -34,7 +34,8 @@ export default function Auth({
     confirmRef = useRef<HTMLInputElement>(null);
   const signup = mode === "signup",
     reset = mode === "reset",
-    forgot = mode === "forgot";
+    forgot = mode === "forgot",
+    closed = Boolean(home?.signupsClosed);
   // A server error moves focus to its message, so keyboards and screen
   // readers land on what went wrong.
   useEffect(() => {
@@ -124,14 +125,18 @@ export default function Auth({
       <section className="auth-form">
         <span className="eyebrow">
           {signup
-            ? "Inscrição no clube"
+            ? closed
+              ? "Inscrições encerradas"
+              : "Inscrição no clube"
             : reset || forgot
               ? "Recuperação de acesso"
               : "Área de integrantes"}
         </span>
         <h2>
           {signup
-            ? "Faça parte do clube."
+            ? closed
+              ? "Os cadastros estão encerrados."
+              : "Faça parte do clube."
             : reset
               ? "Escolha uma nova senha."
               : forgot
@@ -140,14 +145,34 @@ export default function Auth({
         </h2>
         <p>
           {signup
-            ? "Pedimos nome, e-mail, celular e uma senha para você entrar na plataforma. Leva um minuto, e o acesso é liberado na hora. Os grupos, as gravações e os resumos abrem quando você confirma o e-mail pelo link que enviamos."
+            ? closed
+              ? "O clube encerrou as atividades e não está aceitando novos cadastros."
+              : "Pedimos nome, e-mail, celular e uma senha para você entrar na plataforma. Leva um minuto, e o acesso é liberado na hora. Os grupos, as gravações e os resumos abrem quando você confirma o e-mail pelo link que enviamos."
             : reset
               ? "O link é individual e só pode ser usado uma vez."
               : forgot
                 ? "Informe o e-mail do cadastro. Enviamos um link para você escolher uma nova senha."
                 : "Acesse a biblioteca, os encontros e as gravações do clube."}
         </p>
-        {done ? (
+        {signup && !home ? (
+          homeError ? (
+            <Notice>{homeError}</Notice>
+          ) : (
+            <Loading />
+          )
+        ) : signup && closed ? (
+          <div className="success-panel" role="status">
+            <LockKeyhole size={28} aria-hidden="true" />
+            <h3>Acesso apenas para contas existentes.</h3>
+            <p>
+              Se você já tinha cadastro, continue usando seu e-mail e sua senha
+              para entrar.
+            </p>
+            <Link to="/entrar" className="button primary">
+              Ir para o login <ArrowRight size={16} />
+            </Link>
+          </div>
+        ) : done ? (
           <div className="success-panel" role="status">
             <Check size={28} />
             <h3>
@@ -374,22 +399,26 @@ export default function Auth({
                 Esqueci minha senha
               </Link>
             )}
-            <p className="form-bottom">
-              {signup
-                ? "Já faz parte?"
-                : forgot
-                  ? "Lembrou a senha?"
-                  : "Ainda não tem cadastro?"}{" "}
-              <Link
-                to={signup || forgot ? "/entrar" : "/inscricao"}
-                onClick={() => {
-                  setError("");
-                  setDone(false);
-                }}
-              >
-                {signup || forgot ? "Entre aqui" : "Venha para o clube"}
-              </Link>
-            </p>
+            {mode === "login" && closed ? (
+              <p className="form-bottom">Novos cadastros estão encerrados.</p>
+            ) : (
+              <p className="form-bottom">
+                {signup
+                  ? "Já faz parte?"
+                  : forgot
+                    ? "Lembrou a senha?"
+                    : "Ainda não tem cadastro?"}{" "}
+                <Link
+                  to={signup || forgot ? "/entrar" : "/inscricao"}
+                  onClick={() => {
+                    setError("");
+                    setDone(false);
+                  }}
+                >
+                  {signup || forgot ? "Entre aqui" : "Venha para o clube"}
+                </Link>
+              </p>
+            )}
           </form>
         )}
       </section>

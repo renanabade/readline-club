@@ -24,11 +24,17 @@ import { requestAccountEmail } from "../lib/account-email";
 import { verifyTurnstile } from "../auth/turnstile";
 import { notifyApproval } from "../lib/approval-email";
 const auth = new Hono<AppEnv>();
+export const signupsClosed = (env: { SIGNUPS_CLOSED?: string }) =>
+  env.SIGNUPS_CLOSED?.trim().toLowerCase() === "true";
 export const expireDepartures = (db: D1Database, now = new Date()) =>
   db
     .prepare("DELETE FROM member_departures WHERE left_at<?")
     .bind(new Date(now.getTime() - 30 * 86400000).toISOString());
 auth.post("/register", async (c) => {
+  if (signupsClosed(c.env))
+    throw new HTTPException(403, {
+      message: "Os cadastros estão encerrados.",
+    });
   const data = await input(c, signupSchema);
   await rateLimit(c, "signup", 10);
   await verifyTurnstile(c, data.turnstileToken, "signup", {

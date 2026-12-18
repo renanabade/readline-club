@@ -148,6 +148,7 @@ export interface HomeData {
   books: Book[];
   currentBook: Book | null;
   turnstileSiteKey: string;
+  signupsClosed?: boolean;
 }
 export interface AdminData {
   applications: Application[];

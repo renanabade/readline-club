@@ -11,12 +11,17 @@ import { MemoryRouter } from "react-router-dom";
 import Auth from "../src/pages/Auth";
 const mocks = vi.hoisted(() => ({
   save: vi.fn(async (_path: string, _body: object) => ({ ok: true })),
+  home: {
+    turnstileSiteKey: "site-key",
+    signupsClosed: false,
+  } as { turnstileSiteKey: string; signupsClosed?: boolean } | null,
 }));
 vi.mock("../src/lib/api", () => ({ save: mocks.save, api: vi.fn() }));
 vi.mock("../src/lib/session", () => ({
   useSession: () => ({
     user: null,
-    home: { turnstileSiteKey: "site-key" },
+    home: mocks.home,
+    homeError: "",
     refresh: vi.fn(),
   }),
 }));
@@ -29,7 +34,10 @@ vi.mock("../src/components/Turnstile", async () => {
     },
   };
 });
-beforeEach(() => mocks.save.mockClear());
+beforeEach(() => {
+  mocks.save.mockClear();
+  mocks.home = { turnstileSiteKey: "site-key", signupsClosed: false };
+});
 afterEach(cleanup);
 function renderSignup() {
   render(
@@ -125,4 +133,26 @@ test("a server error takes the focus to its message", async () => {
   await waitFor(() =>
     expect(document.activeElement).toBe(document.getElementById("form-error")),
   );
+});
+test("closed signups hide the registration form and point existing accounts to login", () => {
+  mocks.home = { turnstileSiteKey: "site-key", signupsClosed: true };
+  renderSignup();
+  expect(
+    screen.getByRole("heading", { name: "Os cadastros estão encerrados." }),
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole("button", { name: /Enviar meu cadastro/ }),
+  ).toBeNull();
+  expect(screen.queryByLabelText(/^E-mail/)).toBeNull();
+  expect(
+    screen.getByRole("link", { name: /Ir para o login/ }).getAttribute("href"),
+  ).toBe("/entrar");
+  cleanup();
+  render(
+    <MemoryRouter>
+      <Auth mode="login" />
+    </MemoryRouter>,
+  );
+  expect(screen.queryByRole("link", { name: "Venha para o clube" })).toBeNull();
+  expect(screen.getByText("Novos cadastros estão encerrados.")).toBeTruthy();
 });
